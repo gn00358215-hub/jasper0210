@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHASE 1 計畫與定義 | 技術文件導覽系統</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-bg: #f8f9fa;
+            --secondary-bg: #ffffff;
+            --accent-primary: #2c5282;
+            --accent-secondary: #4a7ba7;
+            --accent-warm: #b8956a;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-tertiary: #718096;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e0;
+            --highlight: #edf2f7;
+            --shadow-sm: rgba(0, 0, 0, 0.05);
+            --shadow-md: rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 50px 40px;
+        }
+        
+        /* 標題區 */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid var(--border-light);
+        }
+        
+        .phase-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--accent-primary);
+            border: 1.5px solid var(--accent-primary);
+            padding: 6px 20px;
+            margin-bottom: 18px;
+            font-weight: 500;
+            text-transform: uppercase;
+            background: var(--secondary-bg);
+        }
+        
+        h1 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--accent-primary);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+        
+        /* 導覽概述 */
+        .overview {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--accent-primary);
+            padding: 35px;
+            margin-bottom: 50px;
+            box-shadow: 0 2px 8px var(--shadow-sm);
+        }
+        
+        .overview h2 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.4rem;
+            color: var(--accent-primary);
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+        
+        .overview-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+        
+        .methodology {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .method-card {
+            background: var(--highlight);
+            padding: 22px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-warm);
+            transition: all 0.3s ease;
+        }
+        
+        .method-card:hover {
+            background: #e2e8f0;
+            border-left-color: var(--accent-primary);
+            transform: translateX(3px);
+        }
+        
+        .method-card h3 {
+            font-size: 0.95rem;
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .method-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* 章節導覽 */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        
+        .chapter-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-light);
+            padding: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 1px 3px var(--shadow-sm);
+        }
+        
+        .chapter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 0;
+            background: var(--accent-primary);
+            transition: height 0.3s ease;
+        }
+        
+        .chapter-card:hover::before {
+            height: 100%;
+        }
+        
+        .chapter-card:hover {
+            box-shadow: 0 4px 12px var(--shadow-md);
+            border-color: var(--accent-secondary);
+        }
+        
+        .chapter-card.expanded {
+            grid-column: 1 / -1;
+            background: var(--highlight);
+        }
+        
+        .chapter-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+        
+        .chapter-main {
+            flex: 1;
+        }
+        
+        .chapter-number {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent-warm);
+            opacity: 0.6;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        
+        .chapter-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--accent-primary);
+        }
+        
+        .chapter-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-tertiary);
+            margin-bottom: 18px;
+            font-weight: 400;
+        }
+        
+        .chapter-intro {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.75;
+            margin-bottom: 18px;
+            padding: 14px;
+            background: var(--secondary-bg);
+            border-radius: 3px;
+            border-left: 2px solid var(--accent-warm);
+        }
+        
+        .expand-icon {
+            font-size: 1.2rem;
+            color: var(--accent-secondary);
+            transition: transform 0.3s ease;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+        
+        .chapter-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .sub-items {
+            list-style: none;
+            padding-left: 0;
+            max-height: 250px;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        
+        .chapter-card.expanded .sub-items {
+            max-height: 2500px;
+        }
+        
+        .sub-items li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .sub-items li:last-child {
+            border-bottom: none;
+        }
+        
+        .sub-item-header {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .sub-item-header:hover {
+            color: var(--accent-primary);
+            padding-left: 8px;
+        }
+        
+        .sub-item-header::before {
+            content: '▸';
+            margin-right: 10px;
+            color: var(--accent-warm);
+            transition: all 0.2s ease;
+        }
+        
+        .sub-item-header:hover::before {
+            color: var(--accent-primary);
+        }
+        
+        .sub-item-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            padding: 0 0 0 25px;
+        }
+        
+        .sub-item-content.active {
+            max-height: 600px;
+            padding: 10px 0 0 25px;
+        }
+
+        /* 負責人標籤樣式 */
+        .responsibility-tag {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border-medium);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        .resp-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .resp-label {
+            font-weight: 600;
+            color: var(--accent-secondary);
+        }
+
+        .resp-value {
+            color: var(--text-primary);
+            background: #f0f4f8;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        /* 關鍵決策區 */
+        .critical-section {
+            background: var(--secondary-bg);
+            border: 2px solid var(--accent-primary);
+            padding: 35px;
+            margin-bottom: 50px;
+            box-shadow: 0 2px 8px var(--shadow-sm);
+        }
+        
+        .critical-section h2 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.6rem;
+            color: var(--accent-primary);
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .decision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .decision-item {
+            background: var(--highlight);
+            padding: 22px;
+            border-radius: 4px;
+            border: 1px solid var(--border-medium);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .decision-item:hover {
+            background: var(--secondary-bg);
+            border-color: var(--accent-primary);
+            box-shadow: 0 3px 10px var(--shadow-sm);
+        }
+        
+        .decision-item.expanded {
+            grid-column: 1 / -1;
+            background: var(--secondary-bg);
+            border-color: var(--accent-primary);
+        }
+        
+        .decision-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .decision-main {
+            flex: 1;
+        }
+        
+        .decision-label {
+            font-size: 0.75rem;
+            color: var(--accent-warm);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .decision-title {
+            font-size: 1.05rem;
+            color: var(--accent-primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .decision-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        .decision-expand-icon {
+            font-size: 1rem;
+            color: var(--accent-secondary);
+            transition: transform 0.3s ease;
+            margin-left: 10px;
+        }
+        
+        .decision-item.expanded .decision-expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .decision-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, margin-top 0.4s ease;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        .decision-item.expanded .decision-details {
+            max-height: 1000px;
+            margin-top: 15px;
+        }
+        
+        .decision-details ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .decision-details li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .decision-details li::before {
+            content: '•';
+            position: absolute;
+            left: 5px;
+            color: var(--accent-warm);
+        }
+        
+        /* 執行摘要 */
+        .executive-summary {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-light);
+            border-top: 4px solid var(--accent-primary);
+            padding: 35px;
+            box-shadow: 0 2px 8px var(--shadow-sm);
+        }
+        
+        .executive-summary h2 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .summary-points {
+            display: grid;
+            gap: 18px;
+        }
+        
+        .summary-point {
+            display: flex;
+            align-items: flex-start;
+            padding: 18px;
+            background: var(--highlight);
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-warm);
+            transition: all 0.3s ease;
+        }
+        
+        .summary-point:hover {
+            background: #e2e8f0;
+            border-left-color: var(--accent-primary);
+            transform: translateX(5px);
+        }
+        
+        .point-number {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.5rem;
+            color: var(--accent-secondary);
+            margin-right: 18px;
+            opacity: 0.7;
+            min-width: 35px;
+            font-weight: 600;
+        }
+        
+        .point-content h3 {
+            font-size: 1.05rem;
+            color: var(--accent-primary);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        
+        .point-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+        
+        /* 底部 */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border-light);
+        }
+        
+        .footer-logo {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.1rem;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+        
+        .footer-info {
+            font-size: 0.82rem;
+            color: var(--text-tertiary);
+            line-height: 1.7;
+        }
+        
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .nav-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .methodology {
+                grid-template-columns: 1fr;
+            }
+
+            .responsibility-tag {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+        
+        /* 列印優化 */
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .chapter-card, .overview, .critical-section, .executive-summary {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="phase-badge">APQP METHODOLOGY</div>
+            <h1>PHASE 1 計畫與定義</h1>
+            <p class="subtitle">Planning and Definition • Advanced Product Quality Planning</p>
+        </header>
+
+        <section class="overview">
+            <h2>V-Model 方法論架構</h2>
+            <p class="overview-text">
+                本階段嚴格遵循 IATF 16949 汽車品質管理系統規範，採用 V-Model 方法論確保需求定義與測試驗證之間的精確追溯性。
+                透過系統化的輸入審查，於設計初期鎖定潛在風險，有效降低後續階段的變更成本與進度延誤。
+            </p>
+            
+            <div class="methodology">
+                <div class="method-card">
+                    <h3>左側｜定義階段</h3>
+                    <p>專注於系統級需求的分解與細化，確保每一項設計輸出均可精確追溯至特定的客戶輸入需求</p>
+                </div>
+                <div class="method-card">
+                    <h3>右側｜驗證階段</h3>
+                    <p>整合、驗證與確認活動能精準對應初始設計意圖，建立穩健的產品開發路徑</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="nav-grid">
+            <div class="chapter-card" onclick="toggleChapter(this)">
+                <div class="chapter-header">
+                    <div class="chapter-main">
+                        <div class="chapter-number">1.1</div>
+                        <h3 class="chapter-title">產線佈局與製造流程規劃</h3>
+                        <p class="chapter-subtitle">Layout & Manufacturing Flow Planning</p>
+                        <div class="chapter-intro">
+                            本主項目旨在定義新廠房的實體配置與基礎設施規格，確保製造環境能穩定支持產品之品質要求。規劃核心在於落實客製化現場規劃，針對在地之環境變異進行系統性調適。
+                        </div>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <ul class="sub-items">
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">純水系統 (RO+EDI) 規格定義</div>
+                        <div class="sub-item-content">
+                            對標設備清單中清洗製程的用水需求，透過客製化現場規劃針對在地水質環境執行系統化設計。重點審查原水 TDS、硬度及污染物，因應季節性水質變化將超濾系統列為必要配置。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">潔淨室環境設計</div>
+                        <div class="sub-item-content">
+                            規劃精準的環境控制系統，涵蓋溫濕度與落塵控制，以對標在地氣候變異與空氣品質。蒐集歷史氣象數據，分析夏季與雨季焓差變異，定義換氣次數與正壓要求。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">產線佈局設計</div>
+                        <div class="sub-item-content">
+                            依據製程流程與設備清單，規劃最佳化的產線配置，確保物料流動順暢、人員動線合理，並滿足潔淨度分級要求。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">物流動線規劃</div>
+                        <div class="sub-item-content">
+                            建立高效且符合潔淨要求的物料運輸路徑，透過客製化現場規劃優化暫存區配置，確保製程連續性與品質穩定性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">N₂/壓縮空氣/真空系統規劃</div>
+                        <div class="sub-item-content">
+                            依據設備清單中所有製程設備的用氣需求，設計穩定可靠的氮氣、壓縮空氣與真空系統，確保供氣品質與壓力穩定性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="chapter-card" onclick="toggleChapter(this)">
+                <div class="chapter-header">
+                    <div class="chapter-main">
+                        <div class="chapter-number">1.2</div>
+                        <h3 class="chapter-title">設備與工裝規劃</h3>
+                        <p class="chapter-subtitle">Equipment & Tooling Planning</p>
+                        <div class="chapter-intro">
+                            將設備清單轉化為具體的技術規格書與使用者需求規格書，確保設備選型、治具設計與檢測系統能完整支持製程能力與品質目標。
+                        </div>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <ul class="sub-items">
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">關鍵設備清單與規格定義</div>
+                        <div class="sub-item-content">
+                            將設備清單所列機台需求，轉化為具體的技術規格書與使用者需求規格書，明確設備性能參數、環境需求與驗收標準。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">治具與輔具設計需求</div>
+                        <div class="sub-item-content">
+                            落實「一次到位」設計策略，透過客製化現場規劃針對治具執行嚴謹的模擬與公差分析，避免後續修正成本。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">設備</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Yenhao/Shine</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">檢測設備規劃</div>
+                        <div class="sub-item-content">
+                            依據品質檢驗規範，規劃並配置符合 IATF 16949 規範之檢測環境，確保量測系統分析與校驗追溯性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">研發/品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Nicole/Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">MES 系統需求定義</div>
+                        <div class="sub-item-content">
+                            建立高適應性的數據管控體系，透過客製化現場規劃使製程數據收集、追溯與分析能力滿足 IATF 16949 要求。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">工程</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jason</span></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="chapter-card" onclick="toggleChapter(this)">
+                <div class="chapter-header">
+                    <div class="chapter-main">
+                        <div class="chapter-number">1.3</div>
+                        <h3 class="chapter-title">品質管理系統移植計畫</h3>
+                        <p class="chapter-subtitle">QMS Migration Planning</p>
+                        <div class="chapter-intro">
+                            定義新廠品質管理系統的架構、文件體系層級與導入時程，確保系統設計嚴格符合 IATF 16949 標準，並針對印度法規與客戶特殊要求進行調適。
+                        </div>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <ul class="sub-items">
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">QMS 移植策略制定</div>
+                        <div class="sub-item-content">
+                            定義新廠 QMS 的架構、文件體系層級與導入時程，確保系統設計符合 IATF 16949 標準並針對印度環境調適。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">IATF 16949 認證規劃</div>
+                        <div class="sub-item-content">
+                            協助當地營運方規劃符合 IATF 認可機構的認證稽核，建立認證時程表與準備清單，確保首次稽核通過率。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">內部稽核員培訓與認證</div>
+                        <div class="sub-item-content">
+                            建立具備自主維護能力的品質團隊，培訓並認證印度廠跨部門人員成為合格內部稽核員，具備執行 QMS、製程與產品稽核能力。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">文件管理系統建置</div>
+                        <div class="sub-item-content">
+                            建立受控之文件管理體系，確保 QMS 文件、作業指導書與相關記錄之產出、審核、發行與版本控制符合 IATF 16949 要求。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">工程</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jason</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">客戶稽核準備</div>
+                        <div class="sub-item-content">
+                            結合當地營運方的現地管理經驗與 aimek 的製程技術規範，針對汽車原廠稽核進行系統性準備，確保製程能力展示完整性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="chapter-card" onclick="toggleChapter(this)">
+                <div class="chapter-header">
+                    <div class="chapter-main">
+                        <div class="chapter-number">1.4</div>
+                        <h3 class="chapter-title">人力資源規劃</h3>
+                        <p class="chapter-subtitle">Human Resource Planning</p>
+                        <div class="chapter-intro">
+                            依據印度廠營運規模與功能需求，定義製造線運作所需之職能架構，確保技術標準能與 QMS 無縫對接，並建立系統化的人力培育與認證機制。
+                        </div>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <ul class="sub-items">
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">職能組織對接與 QMS 介面定義</div>
+                        <div class="sub-item-content">
+                            定義製造線運作所需之職能架構，確保 aimek 導入之技術標準能與客戶之 QMS 無縫對接，明確跨組織協作介面。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">人資</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Rita</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">人力需求分析</div>
+                        <div class="sub-item-content">
+                            依據目標產能與製程標準工時，定義生產線運作所需之人力規格與編制基準，確保生產效率達成並符合人員負荷平衡。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">人資</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Rita</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">訓練需求分析 (TNA)</div>
+                        <div class="sub-item-content">
+                            識別各崗位之技能差距，針對精密製造技術與 IATF 16949 合規要求，定義系統化訓練課程與職能認證機制。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">人資</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Rita</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">招募計畫</div>
+                        <div class="sub-item-content">
+                            制定關鍵管理崗位與生產線操作員之招募策略，確保人力按計畫時程到位，透過在地化薪資結構設計維持人員穩定性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">人資</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Rita</span></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="chapter-card" onclick="toggleChapter(this)">
+                <div class="chapter-header">
+                    <div class="chapter-main">
+                        <div class="chapter-number">1.5</div>
+                        <h3 class="chapter-title">V-Model 左側：需求定義</h3>
+                        <p class="chapter-subtitle">Requirements Definition</p>
+                        <div class="chapter-intro">
+                            將產品功能、使用環境、量產所需之廠務條件與通訊資源，轉化為具體且可驗證的規格書，建立完整的驗證計畫框架。
+                        </div>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <ul class="sub-items">
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">系統需求規格</div>
+                        <div class="sub-item-content">
+                            將產品功能、使用環境、量產所需之廠務條件與通訊資源，轉化為具體且可驗證的資訊與通訊基礎設施規格書。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">工程</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jason</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">製程需求規格</div>
+                        <div class="sub-item-content">
+                            將產品公差要求與產能目標，轉化為製造現場可執行的控制參數、設備能力基準及良率評估指標。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">工程</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jason</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">驗證計畫框架</div>
+                        <div class="sub-item-content">
+                            建立完整的總體驗證計畫，針對所有系統與製程需求進行系統性測試規劃，確保設計輸出與輸入需求之追溯性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="chapter-card" onclick="toggleChapter(this)">
+                <div class="chapter-header">
+                    <div class="chapter-main">
+                        <div class="chapter-number">1.6</div>
+                        <h3 class="chapter-title">材料供應鏈規劃</h3>
+                        <p class="chapter-subtitle">Supply Chain Planning</p>
+                        <div class="chapter-intro">
+                            根據物料的關鍵性、成本佔比與供應風險進行 ABC 分類，為每一類別定義明確的採購與在地化策略，建立材料驗證與 PPAP 機制。
+                        </div>
+                    </div>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <ul class="sub-items">
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">材料分類與策略定義</div>
+                        <div class="sub-item-content">
+                            將所有物料進行 ABC 分類：A 類關鍵材料由 aimek 統一供給；B 類重要材料透過配方授權在地化；C 類通用材料完全在地化採購。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">採購/生管/研發</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Mandy/Nicole</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">A 類材料供應計畫（台灣供應）</div>
+                        <div class="sub-item-content">
+                            確保關鍵且技術門檻高的 A 類材料能穩定、安全、符合溫控要求地由 aimek 統一供給至印度廠區。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">採購/生管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Mandy</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">B 類材料在地化計畫（配方授權）</div>
+                        <div class="sub-item-content">
+                            針對技術門檻中等、配方需保密的 B 類材料，透過技術授權模式協助印度本地供應商達到品質標準。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">採購/生管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Mandy</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">C 類材料在地化計畫（完全在地化）</div>
+                        <div class="sub-item-content">
+                            針對通用性高、技術門檻較低之 C 類材料，於在地市場尋找合適供應商實現完全在地化採購，優化成本與交期。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">採購/生管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Mandy</span></div>
+                            </div>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="sub-item-header" onclick="event.stopPropagation(); toggleSubItem(this)">材料驗證與 PPAP 計畫</div>
+                        <div class="sub-item-content">
+                            依據 IATF 16949 標準，對所有新開發之 B 類及 C 類在地化材料執行生產件批准程序，確保材料品質穩定性。
+                            <div class="responsibility-tag">
+                                <div class="resp-item"><span class="resp-label">負責單位:</span><span class="resp-value">研發/品管</span></div>
+                                <div class="resp-item"><span class="resp-label">負責人:</span><span class="resp-value">Nicole/Jessica</span></div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <section class="critical-section">
+            <h2>PHASE 1 核心決策框架</h2>
+            <div class="decision-grid">
+                <div class="decision-item" onclick="toggleDecision(this)">
+                    <div class="decision-header">
+                        <div class="decision-main">
+                            <div class="decision-label">A. Technical Baseline</div>
+                            <div class="decision-title">技術落地基準與界面規範</div>
+                            <p class="decision-desc">定義技術轉移的精確參數與跨組織介面協議，確保台灣技術能在印度環境穩定複製</p>
+                        </div>
+                        <span class="decision-expand-icon">▼</span>
+                    </div>
+                    <div class="decision-details">
+                        <ul>
+                            <li><strong>產線佈局與設備配置：</strong>根據產能需求與已凍結之印度廠房圖面，PHASE 1 佈局已定案。相關製程設備之擺放已考量印度內陸物流與吊裝空間限制</li>
+                            <li><strong>關鍵風險預防：</strong>鑑於印度市場之安裝與調校缺失率預估高於 20%，佈局設計已預留額外 15% 的維修空間與改善緩衝時間</li>
+                            <li><strong>物流動線：</strong>針對物料流與人員動線進行分離設計，以符合 IATF 16949 之防錯機制初步要求</li>
+                            <li><strong>廠務設施基準：</strong>定義水、電、氣、潔淨室之規格邊界，作為技術轉移的環境基準</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="decision-item" onclick="toggleDecision(this)">
+                    <div class="decision-header">
+                        <div class="decision-main">
+                            <div class="decision-label">B. Failure Analysis</div>
+                            <div class="decision-title">失效原因分析</div>
+                            <p class="decision-desc">雷射/鍍膜/清洗製程之系統性失效鏈分析，識別印度環境對三大關鍵製程設備構成的威脅</p>
+                        </div>
+                        <span class="decision-expand-icon">▼</span>
+                    </div>
+                    <div class="decision-details">
+                        <ul>
+                            <li><strong>雷射設備失效鏈：</strong>電力波動 → 冷水機失效 → 恆溫控制失準 + 印度高濕環境 → 雷射腔體結露 → 激發器短路</li>
+                            <li><strong>根本原因：</strong>印度電網頻繁之瞬時電壓波動或微瞬斷，易導致冷水機之壓縮機保護停機。在雨季濕度高達 85% RH 的環境下，一旦冷卻水溫高於露點，水氣即於精密激發器或光學元件表面凝結</li>
+                            <li><strong>鍍膜設備風險：</strong>膜層缺陷源於真空系統穩定性與電力品質的關聯性</li>
+                            <li><strong>清洗製程挑戰：</strong>殘留物控制受水質變異與純水系統穩定性影響</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="decision-item" onclick="toggleDecision(this)">
+                    <div class="decision-header">
+                        <div class="decision-main">
+                            <div class="decision-label">C. Responsibility</div>
+                            <div class="decision-title">責任邊界與歸責判定</div>
+                            <p class="decision-desc">基於 RACI 矩陣明確定義各方責任界限，建立技術爭議解決機制與驗收標準</p>
+                        </div>
+                        <span class="decision-expand-icon">▼</span>
+                    </div>
+                    <div class="decision-details">
+                        <ul>
+                            <li><strong>aimek 責任範疇：</strong>提供技術指標、環境規格、製程參數、品質標準與技術培訓</li>
+                            <li><strong>當地營運方責任：</strong>系統設計、設備採購、安裝調校、日常維護與在地化執行</li>
+                            <li><strong>爭議仲裁機制：</strong>成立技術委員會，由雙方技術長共同主持，針對技術爭議進行判定</li>
+                            <li><strong>變更管理：</strong>若環境條件偏離原定規格矩陣（如 TDS 指標不符），將視為外部變更，需重新評估</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="decision-item" onclick="toggleDecision(this)">
+                    <div class="decision-header">
+                        <div class="decision-main">
+                            <div class="decision-label">D. Action Plan</div>
+                            <div class="decision-title">行動方案與閉環驗證</div>
+                            <p class="decision-desc">可執行的行動清單與驗證完成標準，確保每項輸出可量測、可追蹤、可驗收</p>
+                        </div>
+                        <span class="decision-expand-icon">▼</span>
+                    </div>
+                    <div class="decision-details">
+                        <ul>
+                            <li><strong>產線佈局驗證：</strong>完成 2D/3D 佈局圖審查，確認設備擺放、動線規劃與維修空間符合要求</li>
+                            <li><strong>廠務設施確認：</strong>純水系統、潔淨室、氣體供應系統之技術規格書完成審核並凍結</li>
+                            <li><strong>設備規格核定：</strong>關鍵設備 URS 完成簽核，包含在地化適應性參數</li>
+                            <li><strong>QMS 移植計畫：</strong>IATF 16949 認證路徑圖與文件體系架構獲得雙方確認</li>
+                            <li><strong>供應鏈策略：</strong>ABC 材料分類策略與 PPAP 計畫完成定案</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="decision-item" onclick="toggleDecision(this)">
+                    <div class="decision-header">
+                        <div class="decision-main">
+                            <div class="decision-label">E. Acceptance</div>
+                            <div class="decision-title">驗收標準</div>
+                            <p class="decision-desc">Phase 1 通過門檻與可交付成果定義，由 CTO 與研發單位會簽確認技術路徑可行性</p>
+                        </div>
+                        <span class="decision-expand-icon">▼</span>
+                    </div>
+                    <div class="decision-details">
+                        <ul>
+                            <li><strong>專案可行性承諾書：</strong>必須經由 aimek 之技術長 (CTO) 與研發單位完成會簽，確認技術路徑可行性</li>
+                            <li><strong>廠務設施需求矩陣：</strong>報告需正式凍結，明確定義水、電、氣、潔淨室之規格邊界</li>
+                            <li><strong>使用者需求規格書 (URS)：</strong>針對設備清單中之關鍵設備，完成納入在地化適應性參數的 URS 審核</li>
+                            <li><strong>認證與體系文件：</strong>IATF 16949 認證路徑圖與 QMS 移植策略定案，完成與當地合作夥伴之責任劃分</li>
+                            <li><strong>供應鏈準備度：</strong>A/B/C 類材料策略確認，關鍵供應商識別完成</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="executive-summary">
+            <h2>管理層執行摘要</h2>
+            <div class="summary-points">
+                <div class="summary-point">
+                    <div class="point-number">1</div>
+                    <div class="point-content">
+                        <h3>總輸出目標</h3>
+                        <p>達成「專案可行性承諾」，由技術長與研發單位會簽，正式確認技術路徑之可行性，作為專案進入 Phase 2 的關鍵里程碑</p>
+                    </div>
+                </div>
+                
+                <div class="summary-point">
+                    <div class="point-number">2</div>
+                    <div class="point-content">
+                        <h3>印度環境核心挑戰</h3>
+                        <p>水質變異（TDS 波動）、電網波動（頻繁跳電與電壓不穩）、氣候差異化（焓差變異）之規格調適策略，拒絕直接複製台灣設計</p>
+                    </div>
+                </div>
+                
+                <div class="summary-point">
+                    <div class="point-number">3</div>
+                    <div class="point-content">
+                        <h3>失效風險防護邏輯</h3>
+                        <p>三大製程失效鏈之系統性風險控制：雷射設備（光學污染）、鍍膜設備（膜層缺陷）、清洗製程（殘留物控制）</p>
+                    </div>
+                </div>
+                
+                <div class="summary-point">
+                    <div class="point-number">4</div>
+                    <div class="point-content">
+                        <h3>責任邊界總則</h3>
+                        <p>aimek 負責技術指標與環境規格提供；當地營運方負責系統設計與執行；跨組織爭議透過技術委員會仲裁</p>
+                    </div>
+                </div>
+                
+                <div class="summary-point">
+                    <div class="point-number">5</div>
+                    <div class="point-content">
+                        <h3>階段通過準則</h3>
+                        <p>Phase Gate 管控點：系統需求規格核定、製程需求規格核定、驗證計畫批准、供應鏈策略確認、CTO 技術可行性簽核</p>
+                    </div>
+                </div>
+                
+                <div class="summary-point">
+                    <div class="point-number">6</div>
+                    <div class="point-content">
+                        <h3>管理方法論</h3>
+                        <p>V-Model 追溯性框架結合 APQP 五階段整合執行，確保從需求定義到驗證確認的完整追溯性與系統性管控</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-logo">aimek CO., LTD.</div>
+            <div class="footer-info">
+                Advanced Product Quality Planning • IATF 16949<br>
+                Electrochromic Rearview Mirror Manufacturing Technology Transfer<br>
+                Taiwan → India Strategic Initiative
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        function toggleChapter(card) {
+            const wasExpanded = card.classList.contains('expanded');
+            
+            // 收起所有其他章節
+            document.querySelectorAll('.chapter-card').forEach(c => {
+                if (c !== card) {
+                    c.classList.remove('expanded');
+                }
+            });
+            
+            // 切換當前章節
+            if (wasExpanded) {
+                card.classList.remove('expanded');
+            } else {
+                card.classList.add('expanded');
+            }
+        }
+        
+        function toggleSubItem(header) {
+            const content = header.nextElementSibling;
+            const wasActive = content.classList.contains('active');
+            
+            // 收起同一章節內的其他子項目
+            const parentLi = header.closest('li');
+            const parentUl = parentLi.closest('ul');
+            parentUl.querySelectorAll('.sub-item-content').forEach(c => {
+                if (c !== content) {
+                    c.classList.remove('active');
+                }
+            });
+            
+            // 切換當前子項目
+            if (wasActive) {
+                content.classList.remove('active');
+            } else {
+                content.classList.add('active');
+            }
+        }
+        
+        function toggleDecision(item) {
+            const wasExpanded = item.classList.contains('expanded');
+            
+            // 收起所有其他決策項目
+            document.querySelectorAll('.decision-item').forEach(d => {
+                if (d !== item) {
+                    d.classList.remove('expanded');
+                }
+            });
+            
+            // 切換當前決策項目
+            if (wasExpanded) {
+                item.classList.remove('expanded');
+            } else {
+                item.classList.add('expanded');
+            }
+        }
+    </script>
+</body>
+</html>
